@@ -42,7 +42,7 @@ function applyView(){
   ${field('salary','الراتب المتوقع (د.ع)','type="number" min="0" max="100000000"')}
   <label>السيرة الذاتية PDF (اختياري، 5MB)<input name="cv" type="file" accept="application/pdf"></label>
   <label><input type="checkbox" required style="width:auto"> أوافق على حفظ معلوماتي لأغراض التوظيف</label>
-  <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px"><button>إرسال</button><p role="status" id="s"></p></form>`;
+    <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none"><button>إرسال</button><p role="status" id="s"></p></form>`;
   const f=document.getElementById('f'),s=document.getElementById('s');
   f.onsubmit=async e=>{
     e.preventDefault();const b=f.querySelector('button');b.disabled=true;s.textContent='جارٍ الإرسال...';
