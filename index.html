@@ -286,13 +286,16 @@ function go(){
 async function route(){
   const h=location.hash;
   if(h!='#admin'&&h!='#client'){role='';nv.style.display='none';return applyView()}
-  </script><script src="extra.js?v=1"></script><script src="theme.js?v=2"></script><script src="clients.js?v=1"></script><style>input[name=website]{display:none}[hidden]{display:none!important}@media print{#lk,#x{display:none!important}}</style><p id="lk" style="text-align:center"><a href="#client">دخول أصحاب العمل</a> | <a href="#admin">دخول الإدارة</a></p></body></html>
+  const {data:{session}}=await db.auth.getSession();
   if(!session){role='';nv.style.display='none';return loginForm(h=='#admin'?'دخول الإدارة':'دخول أصحاب العمل',route)}
   const isAdmin=(await db.rpc('is_admin')).data;
   if(h=='#client'&&isAdmin){role='';nv.style.display='none';return clientView()}
   if(h=='#admin'&&!isAdmin){role='';nv.style.display='none';return adminView()}
   role=h.slice(1);if(!TABS[role].includes(tab))tab=TABS[role][0];go();
 }
+db.auth.onAuthStateChange(e=>{if(e=='SIGNED_OUT'&&role){role='';setTimeout(route)}});
+addEventListener('hashchange',route);route();
+</script><script src="extra.js?v=1"></script><script src="theme.js?v=2"></script><script src="clients.js?v=1"></script><style>input[name=website]{display:none}[hidden]{display:none!important}@media print{#lk,#x{display:none!important}}</style><p id="lk" style="text-align:center"><a href="#client">دخول أصحاب العمل</a> | <a href="#admin">دخول الإدارة</a></p></body></html>
 db.auth.onAuthStateChange(e=>{if(e=='SIGNED_OUT'&&role){role='';setTimeout(route)}});
 addEventListener('hashchange',route);route();
 </script><script src="extra.js?v=1"></script><script src="theme.js?v=2"></script><style>input[name=website]{left:auto!important;width:1px!important;height:1px!important;padding:0!important;opacity:0;clip-path:inset(50%)}[hidden]{display:none!important}@media print{#lk,#x{display:none!important}}</style><p id="lk" style="text-align:center"><a href="#client">دخول أصحاب العمل</a> | <a href="#admin">دخول الإدارة</a></p></body></html>
