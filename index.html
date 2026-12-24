@@ -74,7 +74,7 @@ async function clientView(){
   const box=document.getElementById('of');
   if(off?.length)box.innerHTML='<h3>المرشحون المقترحون من أثر</h3>';
   (off||[]).forEach(o=>{const a=card(`<b>${esc(o.name)}: ${esc(o.role)}</b><span>${esc(o.area)}</span><span>${esc(o.summary)}</span>${o.answer?'<span>ردك: '+o.answer+'</span>':''}<button>أريد مقابلته</button><button>لا يناسب</button>`,box);
-    a.querySelectorAll('button').forEach(b=>b.onclick=async()=>{await db.rpc('answer_offer',{p_id:o.id,p_answer:b.textContent});clientView()})});
+    a.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const {error}=await db.rpc('answer_offer',{p_id:o.id,p_answer:b.textContent});alert(error?'خطأ: '+error.message:'تم حفظ ردك');clientView()})});
   document.getElementById('rf').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
     const d=Object.fromEntries(new FormData(e.target));d.count=d.count?+d.count:null;
     const {error}=await db.from('requests').insert(d);
