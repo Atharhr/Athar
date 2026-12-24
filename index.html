@@ -175,7 +175,7 @@ async function adminView(){
     const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(x=>x.join(',')).join('\r\n')],{type:'text/csv'}));
     l.download='athar-candidates.csv';l.click()};
   document.getElementById('q').oninput=e=>{const w=norm(e.target.value).split(/\s+/);
-    [...list.children].forEach(a=>a.hidden=!w.every(x=>a.dataset.t.includes(x)))};
+        [...list.children].forEach(a=>a.style.display=w.every(x=>a.dataset.t.includes(x))?'':'none')};
   document.getElementById('out').onclick=async()=>{await db.auth.signOut();adminView()};
 }
 const Payroll=(()=>{
