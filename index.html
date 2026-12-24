@@ -116,7 +116,7 @@ async function adminView(){
   if(!session)return loginForm('دخول الإدارة',adminView);
   const {data:isAdmin}=await db.rpc('is_admin');
   if(!isAdmin){m.innerHTML='<p>هذا ليس حساب الإدارة.</p><button id="out">خروج</button>';document.getElementById('out').onclick=()=>signOut(adminView);return}
-  const {data,error}=await db.from('candidates').select('*').order('created_at',{ascending:false}).limit(1000);
+  const {data,error}=await db.from('candidates').select('*').order('created_at',{ascending:false}).limit(1000000);
   if(error){m.textContent='تعذر تحميل المرشحين';return}
   const [ofr,cls]=await Promise.all([db.from('offers').select('*'),db.from('clients').select('*').eq('active',true)]);
   const offers=ofr.data||[],clients=cls.data||[];
