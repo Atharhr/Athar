@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أثر | الموظفون والرواتب</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F4F6F8;color:#1E293B;font:15px/1.7 'IBM Plex Sans Arabic',Tahoma,sans-serif}
+header{background:#0F2942;color:#fff;padding:14px;border-bottom:4px solid #79C5B4;text-align:center}
+main{max-width:900px;margin:auto;padding:12px}section{background:#fff;border-radius:8px;padding:12px;margin-bottom:12px}
+input,select,button{font:inherit;padding:7px;border:1px solid #94a3b8;border-radius:6px;background:#fff;color:#1E293B;max-width:100%}
+button{background:#79C5B4;border:0;font-weight:700}form{display:flex;flex-wrap:wrap;gap:6px}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th{background:#0F2942;color:#fff}th,td{border-bottom:1px solid #cbd5e1;padding:5px 8px;text-align:start}
+#pr{display:none}
+@media print{header,main{display:none}#pr{display:block;padding:10px}table{white-space:normal;font-size:11px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body>
+<header><b>أثر للموارد البشرية وحلول التوظيف — ATHAR</b><br><small>«نصنع أثر الكفاءات، ونضبط تفاصيل العمل»</small></header>
+<main id="m"></main><div id="pr"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const db=supabase.createClient('https://crxjhfiqjktnxacuyywf.supabase.co','sb_publishable_7J2itqlOgHeh6gwj2atPYg_G6Hhxp6l');
+const m=document.getElementById('m'),$=i=>document.getElementById(i);
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f=n=>Math.round(n||0).toLocaleString('en-US')+' د.ع';
+const now=new Date();let month=now.toISOString().slice(0,7),cid,admin;
+const T=(h,r)=>r.length?`<div class="sc"><table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${r.map(x=>'<tr>'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')}</table></div>`:'<p>لا توجد سجلات.</p>';
+const S=(t,b)=>`<section><h3>${t}</h3>${b}</section>`;
+const In=(n,p,t='text',v='',x='required')=>`<label>${p}<br><input name="${n}" type="${t}" value="${esc(v)}" ${x}></label>`;
+const Se=(n,a,v)=>`<select name="${n}">${a.map(x=>{const[k,l]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(l)}</option>`}).join('')}</select>`;
+const F=(id,b,l)=>`<form id="${id}">${b}<button>${l}</button></form>`;
+const B=(a,id,l)=>`<button data-a="${a}" data-id="${id}">${l}</button>`;
+const code=e=>'AT-'+String(e.code).padStart(3,'0');
+function print(title,body){$('pr').innerHTML=`<h2>أثر للموارد البشرية وحلول التوظيف — ATHAR</h2><h3>${title}</h3>${body}<p style="margin-top:50px">توقيع أثر: ____________ &nbsp;&nbsp; توقيع العميل: ____________</p>`;window.print()}
+async function ok(q){const {error}=await q;if(error)alert('خطأ: '+error.message);else render()}
+const R=(v,s)=>Math.round(v/s)*s;
+function calc(c,e,att,led){const a=att.find(x=>x.employee_id==e.id&&x.month==month),days=a?+a.days:c.month_days,ot=a?+a.ot:0;
+  const L=t=>led.filter(l=>l.employee_id==e.id&&l.month==month&&l.type==t&&l.status=='معتمد').reduce((s,l)=>s+l.amount,0);
+  const abs=R(e.salary/c.month_days*Math.max(0,c.month_days-days),c.step),ov=R(e.salary/c.month_days/c.shift_hours*ot*c.ot_mult,c.step),inc=L('حافز'),ded=L('خصم'),adv=L('سلفة');
+  return{id:e.id,code:code(e),name:e.name,job:e.job,base:e.salary,days,ot,ov,inc,abs,ded,adv,net:e.salary+ov+inc-abs-ded-adv,missing:!a}}
+const payTable=rows=>T(['الرمز','الاسم','الأساسي','الأيام','ساعات إضافية','الإضافي','الحوافز','الغياب','الخصم','السلف','الصافي'],rows.map(r=>[r.code,esc(r.name),f(r.base),r.days,r.ot,f(r.ov),f(r.inc),f(r.abs),f(r.ded),f(r.adv),'<b>'+f(r.net)+'</b>']))+`<p><b>الإجمالي: ${f(rows.reduce((s,r)=>s+r.net,0))}</b></p>`;
+
+async function render(){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){m.innerHTML=S('تسجيل الدخول',F('login',In('email','البريد','email')+In('password','كلمة المرور','password'),'دخول'));
+    $('login').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));if(error)alert('بيانات الدخول غير صحيحة');else render()};return}
+  admin=(await db.rpc('is_admin')).data;
+  const cl=await db.from('clients').select('*').order('name');
+  const c=cl.data?.find(x=>x.user_id==cid)||cl.data?.[0];
+  if(!c){m.innerHTML='<p>لا يوجد حساب عميل.</p>'+B('out','','خروج');return}
+  cid=c.user_id;
+  const q=await Promise.all([db.from('employees').select('*').eq('client_id',cid).order('code'),db.from('payrolls').select('*').eq('client_id',cid).eq('month',month).order('version'),
+    ...(admin?[db.from('attendance').select('*').eq('month',month),db.from('ledger').select('*').order('created_at'),db.from('candidates').select('*').order('name'),db.from('audit').select('*').order('id',{ascending:false}).limit(50)]:[])]);
+  if(q[0].error){m.innerHTML='<p>شغّل ملف payroll.sql أولاً.</p>';return}
+  const [emps,pays,att=[],allLed=[],cands=[],audit=[]]=q.map(x=>x.data||[]);
+  const led=allLed.filter(l=>emps.some(e=>e.id==l.employee_id)),name=id=>esc(emps.find(e=>e.id==id)?.name);
+  const active=emps.filter(e=>e.hire.slice(0,7)<=month&&(e.status!='منتهي الخدمة'||e.end_date?.slice(0,7)>=month));
+  const draft=admin?active.map(e=>calc(c,e,att,led)):[],last=pays.at(-1),eo=active.map(e=>[e.id,e.name]);
+  let h=`<section>${admin?Se('cl',cl.data.map(x=>[x.user_id,x.name]),cid):'<b>'+esc(c.name)+'</b>'} <input id="mo" type="month" value="${month}"> ${B('out','','خروج')}</section>`;
+  h+=S('الموظفون',T(['الرمز','الاسم','الوظيفة','الفرع','الدوام','الحالة','المباشرة','الراتب',''],emps.map(e=>[code(e),esc(e.name),esc(e.job),esc(e.branch),e.shift,e.status,e.hire,f(e.salary),(admin?B('edit',e.id,'تعديل'):'')+(e.end_date?B('clear',e.id,'مخالصة'):'')]))+B('plist','','طباعة كشف الموظفين'));
+  if(admin){const ed=emps.find(e=>e.id==window.editId)||{};
+    h+=S(ed.id?'تعديل '+esc(ed.name):'إضافة موظف',(ed.id?'':'<p>تعبئة من المرشحين: '+Se('cand',[['','—'],...cands.map(x=>[x.id,x.name+' - '+x.role])],'')+'</p>')+F('emp',In('name','الاسم','text',ed.name)+In('phone','الهاتف','tel',ed.phone,'')+In('branch','الفرع','text',ed.branch,'')+In('job','الوظيفة','text',ed.job)+Se('shift',['صباحي','مسائي','كامل','متناوب'],ed.shift)+In('hire','المباشرة','date',ed.hire)+In('probation','نهاية التجربة','date',ed.probation,'')+In('salary','الراتب','number',ed.salary,'required min="0"')+(ed.id?Se('status',['نشط','إجازة','موقوف','منتهي الخدمة'],ed.status)+In('end_date','تاريخ الإنهاء','date',ed.end_date,'')+In('end_reason','سبب الإنهاء','text',ed.end_reason,'')+In('final_amount','التسوية النهائية','number',ed.final_amount,''):''),'حفظ'));
+    h+=S('الدوام '+month,F('att',Se('employee_id',eo)+In('days','أيام الدوام','number','','required min="0" max="31" step="0.5"')+In('ot','ساعات إضافية','number',0,'min="0" step="0.5"'),'حفظ'));
+    h+=S('السلف والخصومات والحوافز',F('led',Se('employee_id',eo)+Se('type',['سلفة','خصم','حافز'])+In('amount','المبلغ','number','','required min="1"')+In('reason','السبب'),'إضافة')+T(['الشهر','الموظف','النوع','المبلغ','السبب','الحالة',''],led.filter(l=>l.month==month).map(l=>[l.month,name(l.employee_id),l.type,f(l.amount)+(l.amount>=250000?' ⚠️':''),esc(l.reason),l.status,(l.status=='قيد المراجعة'?B('yes',l.id,'اعتماد'):'')+(l.status!='ملغي'?B('no',l.id,'إلغاء'):'')]))+B('pled','','طباعة التقرير'));
+    h+=S('مسودة الرواتب '+month,payTable(draft)+B('lock','',last?'إصدار ملحق تسوية':'قفل الشهر'))}
+  h+=S('الكشوف المقفولة',pays.map(p=>{const prev=pays.find(x=>x.version==p.version-1);return`<p><b>LOCKED v${p.version}</b> ${new Date(p.locked_at).toLocaleString('en-GB')} ${esc(p.note)}</p>${payTable(p.rows)}${prev?p.rows.map(r=>{const d=r.net-(prev.rows.find(x=>x.id==r.id)?.net||0);return d?`<p>فرق ${esc(r.name)}: ${f(d)}</p>`:''}).join(''):''}${B('ppay',p.id,'طباعة الكشف')} ${p.rows.map(r=>B('slip',p.id+'|'+r.id,'قسيمة '+esc(r.name))).join(' ')}`}).join('')||'<p>لا يوجد كشف لهذا الشهر.</p>');
+  if(admin){h+=S('إعدادات رواتب العميل',F('set',In('month_days','أيام الشهر','number',c.month_days)+In('shift_hours','ساعات الدوام','number',c.shift_hours)+In('ot_mult','معامل الإضافي','number',c.ot_mult,'step="0.1"')+Se('step',[250,500,1000],c.step),'حفظ'));
+    h+=S('النسخ والتدقيق',B('backup','','نسخة احتياطية')+T(['الوقت','العملية','الجدول','قبل','بعد'],audit.map(a=>[new Date(a.at).toLocaleString('en-GB'),a.action,a.tbl,esc(JSON.stringify(a.old)),esc(JSON.stringify(a.new))])))}
+  m.innerHTML=h;
+  $('mo').onchange=e=>{if(e.target.value){month=e.target.value;render()}};
+  const on=(id,fn)=>{const x=$(id);if(x)x.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(x));for(const k in d)if(d[k]==='')d[k]=['probation','end_date','final_amount'].includes(k)?null:'';fn(d)}};
+  on('emp',d=>{if(d.status=='منتهي الخدمة'&&!d.end_date)return alert('حدد تاريخ الإنهاء');const id=window.editId;window.editId=null;ok(id?db.from('employees').update(d).eq('id',id):db.from('employees').insert({...d,client_id:cid}))});
+  on('att',d=>ok(db.from('attendance').upsert({...d,ot:d.ot||0,month})));
+  on('led',d=>ok(db.from('ledger').insert({...d,month})));
+  on('set',d=>ok(db.from('clients').update(d).eq('user_id',cid)));
+  m.querySelectorAll('select[name=cl]').forEach(x=>x.onchange=()=>{cid=x.value;window.editId=null;render()});
+  m.querySelectorAll('select[name=cand]').forEach(x=>x.onchange=()=>{const k=cands.find(y=>y.id==x.value),e=$('emp').elements;if(k){e.name.value=k.name;e.phone.value=k.phone;e.job.value=k.role;e.salary.value=k.salary||''}});
+  m.onclick=ev=>{const {a,id}=ev.target.dataset;if(!a)return;
+    if(a=='out')db.auth.signOut().then(render);
+    if(a=='edit'){window.editId=id;render().then(()=>$('emp').scrollIntoView())}
+    if(a=='yes'){const l=led.find(x=>x.id==id);if(l.amount<250000||confirm('مبلغ كبير '+f(l.amount)+'. تأكيد ثانٍ؟'))ok(db.from('ledger').update({status:'معتمد'}).eq('id',id))}
+    if(a=='no')ok(db.from('ledger').update({status:'ملغي'}).eq('id',id));
+    if(a=='lock'){if(!draft.length)return alert('لا يوجد موظفون');const miss=draft.filter(r=>r.missing).length;
+      if(draft.some(r=>r.net<0))return alert('يوجد صافي سالب، راجع السلف والخصومات');
+      if(miss&&!confirm(miss+' موظف بدون دوام مسجل وسيحسب كامل الشهر. متابعة؟'))return;
+      const note=last?prompt('سبب ملحق التسوية'):'';if(last&&!note)return;
+      if(confirm('قفل الكشف؟ لا يمكن تعديله بعد القفل.'))ok(db.from('payrolls').insert({client_id:cid,month,version:(last?.version||0)+1,rows:draft,note}))}
+    if(a=='plist')print('كشف بيانات الموظفين — '+esc(c.name),T(['الرمز','الاسم','الوظيفة','الحالة','الراتب'],emps.map(e=>[code(e),esc(e.name),esc(e.job),e.status,f(e.salary)])));
+    if(a=='pled')print('السلف والخصومات والحوافز '+month+' — '+esc(c.name),T(['الموظف','النوع','المبلغ','السبب','الحالة'],led.filter(l=>l.month==month).map(l=>[name(l.employee_id),l.type,f(l.amount),esc(l.reason),l.status])));
+    if(a=='ppay'){const p=pays.find(x=>x.id==id);print(`كشف الرواتب النهائي ${month} — ${esc(c.name)} — LOCKED v${p.version} — ${new Date(p.locked_at).toLocaleString('en-GB')}`,payTable(p.rows))}
+    if(a=='slip'){const [pid,eid]=id.split('|'),p=pays.find(x=>x.id==pid),r=p.rows.find(x=>x.id==eid);print(`قسيمة راتب ${month} — ${esc(c.name)} — v${p.version}`,payTable([r]))}
+    if(a=='clear'){const e=emps.find(x=>x.id==id);print('مخالصة وإنهاء خدمة',`<p>الموظف: ${esc(e.name)} (${code(e)})<br>العميل: ${esc(c.name)}<br>المباشرة: ${e.hire}<br>الإنهاء: ${e.end_date}<br>السبب: ${esc(e.end_reason)}<br>التسوية النهائية: ${f(e.final_amount)}</p>`)}
+    if(a=='backup')Promise.all(['clients','employees','attendance','ledger','payrolls'].map(t=>db.from(t).select('*'))).then(r=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(r.map(x=>x.data))],{type:'application/json'}));l.download='athar-backup.json';l.click()});
+  };
+}
+render();
+</script></body></html>
