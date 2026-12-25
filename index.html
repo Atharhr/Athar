@@ -322,7 +322,7 @@ async function draw(){
     const days=Math.min(k.filter(a=>a.status!='غائب').length,c.month_days);
     const pay=R(e.salary/c.month_days*days),ot=R(e.salary/c.month_days/c.shift_hours*k.reduce((s,a)=>s+ +a.ot,0)*c.ot_mult);
     const net=pay+ot+inc-ded-adv;total+=Math.max(0,net);debt+=Math.max(0,-net);
-    return `<article><b>${esc(e.name)}</b><span>أيام محسوبة: ${days}، أجرها: ${f(pay)}</span><span>إضافي: ${f(ot)}، حوافز: ${f(inc)}</span><span>خصومات: ${f(ded)}، سلف: ${f(adv)}</span><b>${net<0?'بذمته (السلف والخصومات أكثر من أجر الأيام المسجلة): '+f(-net):'المستحق لحد الآن: '+f(net)} د.ع</b></article>`}).join('');
+        return `<article><b>${esc(e.name)}</b><span>أيام محسوبة: ${days}، أجرها: ${f(pay)}</span><span>إضافي: ${f(ot)}، حوافز: ${f(inc)}</span><span>خصومات: ${f(ded)}، سلف: ${f(adv)}</span><span><b>المتبقي من راتبه الكامل: ${f(e.salary+ot+inc-ded-adv)} د.ع</b></span><b>${net<0?'بذمته (السلف والخصومات أكثر من أجر الأيام المسجلة): '+f(-net):'المستحق لحد الآن: '+f(net)} د.ع</b></article>`}).join('');
   const open=y.querySelector('details')?.open&&key==cid+month;key=cid+month;
   y.innerHTML=`<section><h3>المستحق لحد الآن (${month}): ${f(total)} د.ع</h3>${debt?'<p>سلف وخصومات زائدة على الموظفين: '+f(debt)+' د.ع</p>':''}<details ${open?'open':''}><summary>تفاصيل كل موظف</summary>${rows||'<p>لا يوجد موظفون.</p>'}</details></section>`;
   y.style.display='';
