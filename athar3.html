@@ -403,4 +403,4 @@ apply();
 })();
 </script><style>input[name=website]{display:none}[hidden]{display:none!important}@media print{#lk,#x{display:none!important}}</style><p id="lk" style="text-align:center"><a href="#client">دخول أصحاب العمل</a> | <a href="#staff">دخول الموظفين</a> | <a href="#admin">دخول الإدارة</a></p></body></html>
 <style>body.staff details:has(input[name=probation_end]),body.staff #csv{display:none}#nv[style*="flex"]{display:grid!important;grid-template-columns:repeat(5,1fr);overflow:visible}#nv button{width:100%;height:100%;white-space:normal;padding:10px 4px}@media(max-width:600px){#nv[style*="flex"]{grid-template-columns:repeat(2,1fr)}}</style>
-
+<script>(()=>{const O=['العملاء','الموظفون','الرواتب','الحضور والإجازات','السلف والخصومات','الطلبات','الطلبات والمرشحون','التدقيق','المرشحون','فريق العمل','الأتعاب','حسابي'];const f=()=>nv.querySelectorAll('button').forEach(b=>b.style.order=O.indexOf(b.textContent)+1);new MutationObserver(f).observe(nv,{childList:true});f()})()</script><style>#nv[style*="flex"]{display:flex!important;flex-direction:column}#nv button{height:auto}</style>
