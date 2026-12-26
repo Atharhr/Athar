@@ -368,9 +368,8 @@ async function draw(){
   z.querySelectorAll('[data-c]').forEach(b=>b.onchange=async()=>{const v={staff_id:b.dataset.s,client_id:b.dataset.c};const {error}=b.checked?await db.from('staff_clients').insert(v):await db.from('staff_clients').delete().match(v);if(error)alert(error.message);draw()});
   z.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{await db.from('staff').update({active:!s.data.find(x=>x.user_id==b.dataset.t).active}).eq('user_id',b.dataset.t);draw()});
   z.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const n=b.dataset.n;
-    if(b.dataset.k){if(prompt('سيُحذف العميل وموظفوه ورواتبه وفواتيره نهائياً. للتأكيد اكتب اسمه: '+n)!==n)return}else if(!confirm('حذف حساب '+n+'؟'))return;
-    if(await call({action:'delete',id:b.dataset.d}))draw()});
-}
+        if(!confirm('حذف '+n+(b.dataset.k?' مع موظفيه ورواتبه وفواتيره':'')+' نهائياً؟'))return;
+    b.textContent='جارٍ الحذف...';if(await call({action:'delete',id:b.dataset.d}))alert('تم الحذف');draw()});
 if(role)go();
 })();
 </script><style>input[name=website]{display:none}[hidden]{display:none!important}@media print{#lk,#x{display:none!important}}</style><p id="lk" style="text-align:center"><a href="#client">دخول أصحاب العمل</a> | <a href="#staff">دخول الموظفين</a> | <a href="#admin">دخول الإدارة</a></p></body></html>
