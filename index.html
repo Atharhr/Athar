@@ -414,3 +414,5 @@ const next=async()=>{location.hash=(await db.rpc('is_admin')).data?'#admin':(awa
 const show=async()=>{if(location.hash!='#login')return;nv.style.display='none';if((await db.auth.getSession()).data.session)return next();if(location.hash=='#login')loginForm('تسجيل الدخول',next)};
 addEventListener('hashchange',show);show();
 db.auth.onAuthStateChange(e=>{if(e=='SIGNED_OUT')setTimeout(()=>{location.hash='#login'},300)});})()</script>
+
+<script>document.querySelectorAll('a').forEach(a=>{if(a.textContent.includes('تسجيل الخروج'))a.onclick=e=>{e.preventDefault();localStorage.clear();sessionStorage.clear();location.replace(location.pathname+'?x='+Date.now()+'#login')}})</script>
